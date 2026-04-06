@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주차비 계산기</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SYSDD808PG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SYSDD808PG');
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+.app {
+  width: 100%;
+  max-width: 420px;
+}
+.phone-frame {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+  padding: 1.5rem 1.25rem 2rem;
+}
+.top-bar {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 0.5px solid #e8e8e8;
+}
+.top-bar h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111;
+  letter-spacing: -0.02em;
+}
+.top-bar p {
+  font-size: 12px;
+  color: #888;
+  margin-top: 3px;
+}
+.section {
+  background: #fafafa;
+  border-radius: 16px;
+  border: 0.5px solid #e8e8e8;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.input-row:last-child { margin-bottom: 0; }
+.input-label {
+  font-size: 13px;
+  color: #555;
+  flex: 1;
+  white-space: nowrap;
+}
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.input-group input {
+  width: 80px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  color: #111;
+  transition: border-color 0.15s;
+}
+.input-group input:focus {
+  outline: none;
+  border-color: #378ADD;
+}
+.unit {
+  font-size: 12px;
+  color: #aaa;
+  white-space: nowrap;
+  min-width: 16px;
+}
+.divider {
+  height: 0.5px;
+  background: #e8e8e8;
+  margin: 11px 0;
+}
+.hint {
+  font-size: 11px;
+  color: #bbb;
+  margin-top: 5px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.metric {
+  background: #fff;
+  border-radius: 14px;
+  border: 0.5px solid #e8e8e8;
+  padding: 12px 14px;
+  text-align: center;
+}
+.metric-label {
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 5px;
+}
+.metric-value {
+  font-size: 17px;
+  font-weight: 600;
+  color: #222;
+  letter-spacing: -0.02em;
+}
+.metric-value.accent {
+  color: #185FA5;
+}
+.table-section {
+  background: #fff;
+  border-radius: 16px;
+  border: 0.5px solid #e8e8e8;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.table-section table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table-section th {
+  background: #f5f5f5;
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  padding: 9px 14px;
+  text-align: left;
+  border-bottom: 0.5px solid #e8e8e8;
+  letter-spacing: 0.02em;
+}
+.table-section th:last-child { text-align: right; }
+.table-section td {
+  padding: 10px 14px;
+  border-bottom: 0.5px solid #f0f0f0;
+  color: #333;
+}
+.table-section td:last-child { text-align: right; font-weight: 600; color: #111; }
+.table-section tr:last-child td { border-bottom: none; }
+.table-section tr.highlight td {
+  background: #EDF4FD;
+}
+.table-section tr.highlight td:first-child {
+  color: #185FA5;
+  font-weight: 600;
+}
+.table-section tr.highlight td:last-child {
+  color: #185FA5;
+}
+.capped-mark {
+  font-size: 10px;
+  background: #FFF3E0;
+  color: #E65100;
+  padding: 1px 5px;
+  border-radius: 6px;
+  margin-left: 4px;
+  font-weight: 500;
+}
+.timeline {
+  padding: 0 0.2rem;
+}
+.tl-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 14px;
+}
+.tl-row:last-child { padding-bottom: 0; }
+.tl-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 28px;
+  flex-shrink: 0;
+}
+.tl-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #378ADD;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px #378ADD;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.tl-dot.free { background: #1D9E75; box-shadow: 0 0 0 1.5px #1D9E75; }
+.tl-line {
+  width: 1px;
+  flex: 1;
+  background: #e0e0e0;
+  min-height: 22px;
+}
+.tl-content { flex: 1; }
+.tl-time {
+  font-size: 11px;
+  color: #aaa;
+  margin-bottom: 1px;
+}
+.tl-fee {
+  font-size: 15px;
+  font-weight: 600;
+  color: #185FA5;
+  letter-spacing: -0.01em;
+}
+.tl-fee.free-color { color: #1D9E75; }
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 20px;
+  margin-left: 5px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.badge-enter { background: #E1F5EE; color: #0F6E56; }
+.badge-max { background: #FFF3E0; color: #E65100; }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="phone-frame">
+
+  <div class="top-bar">
+    <h1>🅿️ 주차비 계산기</h1>
+    <p>요금 정보를 입력하면 자동으로 계산됩니다</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">요금 설정</div>
+    <div class="input-row">
+      <span class="input-label">기본 주차 시간</span>
+      <div class="input-group">
+        <input type="number" id="baseMin" value="30" min="0" step="1">
+        <span class="unit">분</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <span class="input-label">기본 요금</span>
+      <div class="input-group">
+        <input type="number" id="baseFee" value="1000" min="0" step="100">
+        <span class="unit">원</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="input-row">
+      <span class="input-label">추가 단위 시간</span>
+      <div class="input-group">
+        <input type="number" id="addMin" value="10" min="1" step="1">
+        <span class="unit">분</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <span class="input-label">추가 단위 요금</span>
+      <div class="input-group">
+        <input type="number" id="addFee" value="500" min="0" step="100">
+        <span class="unit">원</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="input-row">
+      <span class="input-label">일일 최대 요금</span>
+      <div class="input-group">
+        <input type="number" id="maxFee" value="0" min="0" step="1000">
+        <span class="unit">원</span>
+      </div>
+    </div>
+    <div class="hint">※ 0 입력 시 최대요금 제한 없음</div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="metric">
+      <div class="metric-label">1시간</div>
+      <div class="metric-value accent" id="fee1h">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">2시간</div>
+      <div class="metric-value" id="fee2h">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">3시간</div>
+      <div class="metric-value" id="fee3h">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">하루 (24h)</div>
+      <div class="metric-value" id="fee24h">—</div>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <table>
+      <thead>
+        <tr>
+          <th>주차 시간</th>
+          <th>누적 요금</th>
+        </tr>
+      </thead>
+      <tbody id="feeTable"></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">타임라인</div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function calcFee(minutes) {
+  var baseMin = parseInt(document.getElementById('baseMin').value) || 0;
+  var baseFee = parseInt(document.getElementById('baseFee').value) || 0;
+  var addMin  = parseInt(document.getElementById('addMin').value)  || 10;
+  var addFee  = parseInt(document.getElementById('addFee').value)  || 0;
+  var maxFee  = parseInt(document.getElementById('maxFee').value)  || 0;
+
+  if (minutes <= 0) return 0;
+  var total;
+  if (minutes <= baseMin) {
+    total = baseFee;
+  } else {
+    var extra = minutes - baseMin;
+    var units = Math.ceil(extra / addMin);
+    total = baseFee + units * addFee;
+  }
+  if (maxFee > 0 && total > maxFee) total = maxFee;
+  return total;
+}
+
+function fmt(n) {
+  return n.toLocaleString('ko-KR') + '원';
+}
+
+function update() {
+  var maxFee = parseInt(document.getElementById('maxFee').value) || 0;
+
+  document.getElementById('fee1h').textContent  = fmt(calcFee(60));
+  document.getElementById('fee2h').textContent  = fmt(calcFee(120));
+  document.getElementById('fee3h').textContent  = fmt(calcFee(180));
+  document.getElementById('fee24h').textContent = fmt(calcFee(1440));
+
+  // Table
+  var tbody = document.getElementById('feeTable');
+  tbody.innerHTML = '';
+  var rows = [10,20,30,60,90,120,150,180,240,300,360,480,600,720,1440];
+  rows.forEach(function(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    var label = h > 0
+      ? (h + '시간' + (m > 0 ? ' ' + m + '분' : ''))
+      : m + '분';
+    var fee = calcFee(min);
+    var capped = maxFee > 0 && fee >= maxFee;
+    var tr = document.createElement('tr');
+    if (min === 60) tr.className = 'highlight';
+    var feeCell = fmt(fee);
+    if (capped) feeCell += '<span class="capped-mark">최대</span>';
+    tr.innerHTML = '<td>' + label + '</td><td>' + feeCell + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  // Timeline
+  var tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  var tlPoints = [0, 30, 60, 90, 120, 180, 240, 360];
+  tlPoints.forEach(function(min, i) {
+    var h = Math.floor(min / 60), m = min % 60;
+    var timeLabel = min === 0 ? '입차'
+      : (h > 0 ? h + '시간' + (m > 0 ? ' ' + m + '분' : '') : m + '분');
+    var fee = calcFee(min);
+    var isFree = min === 0;
+    var isLast = i === tlPoints.length - 1;
+    var capped = maxFee > 0 && fee >= maxFee && min > 0;
+
+    var row = document.createElement('div');
+    row.className = 'tl-row';
+
+    var left = document.createElement('div');
+    left.className = 'tl-left';
+    var dot = document.createElement('div');
+    dot.className = 'tl-dot' + (isFree ? ' free' : '');
+    left.appendChild(dot);
+    if (!isLast) {
+      var line = document.createElement('div');
+      line.className = 'tl-line';
+      left.appendChild(line);
+    }
+
+    var content = document.createElement('div');
+    content.className = 'tl-content';
+
+    var timeEl = document.createElement('div');
+    timeEl.className = 'tl-time';
+    timeEl.textContent = timeLabel;
+
+    var feeEl = document.createElement('div');
+    feeEl.className = 'tl-fee' + (isFree ? ' free-color' : '');
+
+    if (isFree) {
+      feeEl.innerHTML = '0원 <span class="badge badge-enter">입차</span>';
+    } else {
+      feeEl.textContent = fmt(fee);
+      if (capped) {
+        var badge = document.createElement('span');
+        badge.className = 'badge badge-max';
+        badge.textContent = '최대';
+        feeEl.appendChild(badge);
+      }
+    }
+
+    content.appendChild(timeEl);
+    content.appendChild(feeEl);
+    row.appendChild(left);
+    row.appendChild(content);
+    tl.appendChild(row);
+  });
+}
+
+['baseMin','baseFee','addMin','addFee','maxFee'].forEach(function(id) {
+  document.getElementById(id).addEventListener('input', update);
+});
+
+update();
+</script>
+</body>
+</html>
